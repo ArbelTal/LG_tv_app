@@ -42,11 +42,7 @@
     document.getElementById('hero-next-up').textContent = 'הבא בתור: ' + epg.next.title + ' (' + epg.next.start + ')';
 
     // Update left-side live program preview
-    var previewTitle = document.getElementById('hero-preview-title');
-    var previewTime = document.getElementById('hero-preview-time');
     var previewLogo = document.getElementById('hero-preview-logo');
-    if (previewTitle) previewTitle.textContent = epg.current.title;
-    if (previewTime) previewTime.textContent = ch.name + ' • ' + epg.current.start + ' - ' + epg.current.end;
     if (previewLogo) previewLogo.innerHTML = ch.logoBadge;
     startHeroPreviewStream(ch);
 
