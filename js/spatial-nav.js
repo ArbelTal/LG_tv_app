@@ -145,8 +145,22 @@
       var path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
       var innerTarget = path[0];
       if (innerTarget && typeof innerTarget.matches === 'function') {
-        if (innerTarget.matches(':read-write, select, input[type="range"], [role="slider"]')) {
+        if (innerTarget.matches('textarea, select, input[type="range"], [role="slider"]')) {
           return;
+        }
+        // On single-line text inputs, allow Up/Down to escape, and Left/Right at text edges
+        if (innerTarget.matches('input:read-write')) {
+          if (dir === 'left' || dir === 'right') {
+            var len = (innerTarget.value || '').length;
+            var pos = innerTarget.selectionStart;
+            var isRtl = getComputedStyle(innerTarget).direction === 'rtl';
+            var atEnd = pos === len;
+            var atStart = pos === 0;
+            var shouldStay = isRtl
+              ? (dir === 'left' ? !atEnd : !atStart)
+              : (dir === 'right' ? !atEnd : !atStart);
+            if (shouldStay && len > 0) return;
+          }
         }
       }
 

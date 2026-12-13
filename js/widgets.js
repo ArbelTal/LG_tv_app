@@ -145,6 +145,10 @@
           });
           resultsEl.appendChild(btn);
         });
+        var firstResult = resultsEl.querySelector('.focusable');
+        if (firstResult && global.SpatialNav) {
+          global.SpatialNav.focusElement(firstResult);
+        }
       })
       .catch(function () {
         resultsEl.innerHTML = '<span style="font-size:20px;color:#fca5a5;">שגיאה בחיפוש, נסה שוב</span>';

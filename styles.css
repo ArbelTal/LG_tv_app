@@ -1199,6 +1199,14 @@ a {
   font-weight: 900;
 }
 
+.modal-header .icon-btn {
+  width: 64px;
+  height: 64px;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 .city-selector {
   display: flex;
   flex-wrap: wrap;
