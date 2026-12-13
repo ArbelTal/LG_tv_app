@@ -1,0 +1,17 @@
+{
+  "id": "com.israeltv.hub",
+  "version": "1.0.0",
+  "vendor": "IsraelTV",
+  "type": "web",
+  "main": "index.html",
+  "title": "ערוצי ישראל LIVE",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#080d18",
+  "iconColor": "#0f172a",
+  "resolution": "1920x1080",
+  "uiRevision": 2,
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": true,
+  "requiredACG": ["application.operation"]
+}
