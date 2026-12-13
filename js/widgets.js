@@ -31,6 +31,12 @@
   };
 
   var selectedCityId = localStorage.getItem('israel_tv_city') || 'tel-aviv';
+  var customCity = null;
+  try {
+    customCity = JSON.parse(localStorage.getItem('israel_tv_city_obj_v1') || 'null');
+  } catch (e) {
+    customCity = null;
+  }
   var latestWeather = null;
   var latestWiki = null;
 
@@ -71,10 +77,78 @@
   }
 
   function getSelectedCity() {
+    if (customCity && customCity.id === selectedCityId) {
+      return customCity;
+    }
     for (var i = 0; i < CITIES.length; i++) {
       if (CITIES[i].id === selectedCityId) return CITIES[i];
     }
     return CITIES[0];
+  }
+
+  function selectCustomCity(cityObj) {
+    customCity = cityObj;
+    selectedCityId = cityObj.id;
+    localStorage.setItem('israel_tv_city', selectedCityId);
+    localStorage.setItem('israel_tv_city_obj_v1', JSON.stringify(cityObj));
+    var resultsEl = document.getElementById('city-search-results');
+    if (resultsEl) {
+      resultsEl.innerHTML = '';
+      resultsEl.hidden = true;
+    }
+    fetchWeather(selectedCityId);
+  }
+
+  function searchCity(query) {
+    var resultsEl = document.getElementById('city-search-results');
+    if (!resultsEl) return;
+    var trimmed = (query || '').trim();
+    if (!trimmed) {
+      resultsEl.hidden = true;
+      resultsEl.innerHTML = '';
+      return;
+    }
+
+    resultsEl.hidden = false;
+    resultsEl.innerHTML = '<span style="font-size:20px;color:#cbd5d0;">מחפש ישוב...</span>';
+
+    var url =
+      'https://geocoding-api.open-meteo.com/v1/search?name=' +
+      encodeURIComponent(trimmed) +
+      '&count=6&language=he&format=json';
+
+    fetch(url)
+      .then(function (res) {
+        if (!res.ok) throw new Error('Geo HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        var list = (data && data.results) || [];
+        resultsEl.innerHTML = '';
+        if (list.length === 0) {
+          resultsEl.innerHTML = '<span style="font-size:20px;color:#fca5a5;">לא נמצאו תוצאות עבור "' + trimmed + '"</span>';
+          return;
+        }
+        list.forEach(function (item) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'city-btn focusable';
+          var sub = item.admin1 || item.country || '';
+          btn.textContent = item.name + (sub ? ' • ' + sub : '');
+          btn.addEventListener('click', function () {
+            selectCustomCity({
+              id: 'custom-' + item.id,
+              name: item.name,
+              lat: item.latitude,
+              lon: item.longitude
+            });
+          });
+          resultsEl.appendChild(btn);
+        });
+      })
+      .catch(function () {
+        resultsEl.innerHTML = '<span style="font-size:20px;color:#fca5a5;">שגיאה בחיפוש, נסה שוב</span>';
+      });
   }
 
   function fetchWeather(cityId) {
@@ -122,7 +196,11 @@
     if (!selector || !body) return;
 
     selector.innerHTML = '';
-    CITIES.forEach(function (c) {
+    var listToShow = CITIES.slice();
+    if (customCity && selectedCityId === customCity.id) {
+      listToShow.unshift(customCity);
+    }
+    listToShow.forEach(function (c) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'city-btn focusable' + (c.id === selectedCityId ? ' active' : '');
@@ -258,10 +336,21 @@
     tryNext();
   }
 
+  function initWeatherSearch() {
+    var form = document.getElementById('city-search-form');
+    var input = document.getElementById('city-search-input');
+    if (!form || !input) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      searchCity(input.value);
+    });
+  }
+
   global.TVWidgets = {
     startClock: startClock,
     fetchWeather: fetchWeather,
     renderWeatherModal: renderWeatherModal,
+    initWeatherSearch: initWeatherSearch,
     fetchRandomWikipedia: fetchRandomWikipedia,
     getLatestWiki: function () { return latestWiki; }
   };

@@ -1204,6 +1204,30 @@ a {
   flex-wrap: wrap;
 }
 
+.city-search-form {
+  display: flex;
+  align-items: center;
+}
+
+.city-search-form > * + * {
+  margin-right: 12px;
+}
+
+.city-search-input {
+  flex: 1;
+  padding: 14px 20px;
+  border-radius: var(--radius-pill);
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 22px;
+}
+
+.city-search-input::placeholder {
+  color: var(--text-muted);
+}
+
 .city-selector > * {
   margin-left: 12px;
   margin-bottom: 10px;

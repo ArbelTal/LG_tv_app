@@ -226,6 +226,17 @@
           <h2>תחזית מזג אוויר • ישראל</h2>
           <button class="icon-btn focusable" type="button" data-close-modal="weather-modal" aria-label="סגור">✕</button>
         </div>
+        <form id="city-search-form" class="city-search-form">
+          <input
+            id="city-search-input"
+            class="city-search-input focusable"
+            type="text"
+            placeholder="חפש עיר או ישוב (למשל: נתניה, אשדוד, צפת)..."
+            autocomplete="off"
+          />
+          <button id="city-search-btn" class="btn-primary focusable" type="submit">חפש</button>
+        </form>
+        <div id="city-search-results" class="city-selector" hidden></div>
         <div class="city-selector" id="city-selector">
           <!-- Populated by JS -->
         </div>

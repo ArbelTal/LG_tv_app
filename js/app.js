@@ -452,6 +452,7 @@
     global.WebOSBridge.initHardwareKeys();
     global.TVWidgets.startClock();
     global.TVWidgets.fetchWeather();
+    global.TVWidgets.initWeatherSearch();
 
     renderLiveCards();
     renderEpgView();
