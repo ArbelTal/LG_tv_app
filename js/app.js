@@ -7,6 +7,7 @@
   'use strict';
 
   var activeChannelId = localStorage.getItem('israel_tv_default_ch') || '11';
+  var epgChannelId = activeChannelId;
   var hlsInstance = null;
   var previewHlsInstance = null;
   var toastTimer = null;
@@ -155,56 +156,56 @@
   }
 
   function renderEpgView() {
-    var container = document.getElementById('epg-columns');
-    if (!container) return;
-    container.innerHTML = '';
+    var tabsEl = document.getElementById('epg-channel-tabs');
+    var gridEl = document.getElementById('epg-schedule-grid');
+    if (!tabsEl || !gridEl) return;
 
+    tabsEl.innerHTML = '';
     var channels = global.TVChannels.getAll();
     channels.forEach(function (ch) {
-      var epg = global.TVEpg.getSchedule(ch.id);
-      var col = document.createElement('div');
-      col.className = 'epg-col';
+      var tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'epg-ch-tab focusable' + (ch.id === epgChannelId ? ' active' : '');
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', ch.id === epgChannelId ? 'true' : 'false');
+      tab.innerHTML =
+        '<span class="channel-logo-wrap">' + ch.logoBadge + '</span>' +
+        '<span>' + ch.name + '</span>';
 
-      var header = document.createElement('div');
-      header.className = 'epg-col-header';
-      header.innerHTML =
-        '<div style="display:flex;align-items:center;gap:10px;">' +
-        '  <span class="channel-logo-wrap">' + ch.logoBadge + '</span>' +
-        '  <strong style="font-size:18px;">' + ch.name + '</strong>' +
+      tab.addEventListener('click', function () {
+        epgChannelId = ch.id;
+        renderEpgView();
+      });
+      tabsEl.appendChild(tab);
+    });
+
+    var activeCh = global.TVChannels.getById(epgChannelId);
+    var epg = global.TVEpg.getSchedule(epgChannelId);
+    gridEl.innerHTML = '';
+
+    epg.slots.forEach(function (slot) {
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'epg-wide-card focusable' + (slot.isLive ? ' is-live' : '');
+      card.innerHTML =
+        '<div class="epg-wide-top">' +
+        '  <span class="epg-wide-time">' + slot.start + ' - ' + slot.end + '</span>' +
+        (slot.isLive ? '<span class="live-badge"><span class="live-pulse"></span>משודר עכשיו</span>' : '') +
         '</div>' +
-        '<button type="button" class="wiki-refresh-btn focusable" data-watch-ch="' + ch.id + '">צפה LIVE</button>';
+        '<div class="epg-wide-title">' + slot.title + '</div>' +
+        '<div class="epg-wide-desc">' + slot.desc + '</div>' +
+        (slot.isLive
+          ? '<div class="channel-card-progress"><div style="width:' + slot.progress + '%"></div></div>'
+          : '');
 
-      header.querySelector('button').addEventListener('click', function () {
-        openPlayer(ch.id);
+      card.addEventListener('click', function () {
+        if (slot.isLive) {
+          openPlayer(activeCh.id);
+        } else {
+          showToast(activeCh.name + ' • ' + slot.title + ' (' + slot.start + ')');
+        }
       });
-
-      var list = document.createElement('div');
-      list.className = 'epg-list';
-
-      epg.slots.forEach(function (slot) {
-        var item = document.createElement('button');
-        item.type = 'button';
-        item.className = 'epg-item focusable' + (slot.isLive ? ' is-live' : '');
-        item.innerHTML =
-          '<div class="epg-item-top">' +
-          '  <span>' + slot.start + ' - ' + slot.end + '</span>' +
-          (slot.isLive ? '<span class="live-badge"><span class="live-pulse"></span>משודר עכשיו</span>' : '') +
-          '</div>' +
-          '<div class="epg-item-title">' + slot.title + '</div>';
-
-        item.addEventListener('click', function () {
-          if (slot.isLive) {
-            openPlayer(ch.id);
-          } else {
-            showToast(ch.name + ' • ' + slot.title + ' ישודר בשעה ' + slot.start);
-          }
-        });
-        list.appendChild(item);
-      });
-
-      col.appendChild(header);
-      col.appendChild(list);
-      container.appendChild(col);
+      gridEl.appendChild(card);
     });
   }
 
@@ -384,6 +385,7 @@
       var ch = global.TVChannels.getById(activeChannelId);
 
       if (action === 'watch-hero') openPlayer(activeChannelId);
+      else if (action === 'epg-watch-live') openPlayer(epgChannelId);
       else if (action === 'player-retry') openPlayer(activeChannelId);
       else if (action === 'close-player') closePlayer();
       else if (action === 'open-weather') openModal('weather-modal');

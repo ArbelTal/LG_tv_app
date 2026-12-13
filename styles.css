@@ -870,76 +870,105 @@ a {
   color: var(--text-secondary);
 }
 
-/* ================= EPG FULL SCHEDULE ================= */
-.epg-source-badge {
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-glass);
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
-.epg-columns {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.epg-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 18px;
-  border-radius: var(--radius-md);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-glass);
-}
-
-.epg-col-header {
+/* ================= EPG FULL SCHEDULE (Channel Tabs + Wide Cards) ================= */
+.epg-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.epg-list {
+.epg-channel-tabs {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 60vh;
-  overflow-y: auto;
-  padding-left: 4px;
+  align-items: center;
 }
 
-.epg-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  text-align: right;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid transparent;
+.epg-channel-tabs > * + * {
+  margin-right: 16px;
+}
+
+.epg-ch-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 26px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-glass);
+  border: 2px solid var(--border-glass);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-secondary);
   transition: var(--transition);
 }
 
-.epg-item.is-live {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: rgba(56, 189, 248, 0.45);
+.epg-ch-tab > * + * {
+  margin-right: 12px;
 }
 
-.epg-item-top {
+.epg-ch-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #04130c;
+  box-shadow: 0 8px 26px rgba(24, 201, 126, 0.35);
+}
+
+.epg-wide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-gap: 18px;
+  gap: 18px;
+  max-height: 68vh;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.epg-wide-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px 26px;
+  border-radius: var(--radius-md);
+  text-align: right;
+  background: var(--bg-elevated);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  transition: var(--transition);
+}
+
+.epg-wide-card > * + * {
+  margin-top: 10px;
+}
+
+.epg-wide-card.is-live {
+  background: linear-gradient(135deg, rgba(16, 62, 44, 0.85), rgba(11, 20, 16, 0.95));
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 28px rgba(24, 201, 126, 0.25);
+}
+
+.epg-wide-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 19px;
-  color: var(--text-muted);
 }
 
-.epg-item-title {
-  font-size: 24px;
-  font-weight: 700;
+.epg-wide-time {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.epg-wide-card.is-live .epg-wide-time {
+  color: #ffffff;
+}
+
+.epg-wide-title {
+  font-size: 30px;
+  font-weight: 900;
+  color: var(--text-primary);
+}
+
+.epg-wide-desc {
+  font-size: 20px;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
 /* ================= APPS TAB GRID ================= */

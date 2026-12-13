@@ -164,11 +164,15 @@
 
       <!-- TAB 2: FULL EPG SCHEDULE VIEW -->
       <section id="view-epg" class="tab-view" role="tabpanel" hidden>
-        <div class="section-header">
-          <h2 class="section-title">לוח שידורים להיום — ערוצים 11, 12, 13</h2>
-          <span id="epg-source-badge" class="epg-source-badge">מעודכן לשעה הנוכחית</span>
+        <div class="epg-topbar">
+          <div id="epg-channel-tabs" class="epg-channel-tabs" role="tablist" aria-label="בחירת ערוץ ללוח שידורים">
+            <!-- Populated by JS -->
+          </div>
+          <button id="epg-watch-live-btn" class="btn-primary focusable" type="button" data-action="epg-watch-live">
+            צפה בשידור חי
+          </button>
         </div>
-        <div id="epg-columns" class="epg-columns">
+        <div id="epg-schedule-grid" class="epg-wide-grid">
           <!-- Populated by JS -->
         </div>
       </section>
