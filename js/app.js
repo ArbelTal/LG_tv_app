@@ -348,7 +348,7 @@
     weatherBtn.type = 'button';
     weatherBtn.className = 'btn-secondary focusable';
     weatherBtn.style.alignSelf = 'flex-start';
-    weatherBtn.textContent = 'בחר עיר לתחזית מזג אוויר 🌤️';
+    weatherBtn.textContent = 'בחר עיר לתחזית מזג אוויר';
     weatherBtn.addEventListener('click', function () {
       closeModal('settings-modal');
       openModal('weather-modal');

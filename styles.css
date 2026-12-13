@@ -195,7 +195,41 @@ a {
 }
 
 .weather-icon {
-  font-size: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weather-icon svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.weather-current-icon {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-right: 12px;
+}
+
+.weather-current-icon svg {
+  width: 58px;
+  height: 58px;
+  display: block;
+}
+
+.weather-day-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+}
+
+.weather-day-icon svg {
+  width: 54px;
+  height: 54px;
+  display: block;
 }
 
 .weather-temp {
