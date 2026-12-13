@@ -946,7 +946,7 @@ a {
 
 .epg-wide-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   grid-gap: 18px;
   gap: 18px;
   max-height: 68vh;
