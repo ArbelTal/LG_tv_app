@@ -13,6 +13,7 @@
   };
 
   function isElementVisible(el) {
+    if (el.closest && el.closest('[hidden]')) return false;
     if (typeof el.checkVisibility === 'function') {
       return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
     }
@@ -124,7 +125,7 @@
       all[i].setAttribute('tabindex', all[i] === targetEl ? '0' : '-1');
     }
     targetEl.focus({ preventScroll: true });
-    targetEl.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    targetEl.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
   }
 
   function initSpatialNav(rootEl) {

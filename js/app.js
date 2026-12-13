@@ -160,14 +160,17 @@
     var gridEl = document.getElementById('epg-schedule-grid');
     if (!tabsEl || !gridEl) return;
 
+    var wasFocusInTabs = tabsEl.contains(document.activeElement);
     tabsEl.innerHTML = '';
+    var activeTabEl = null;
     var channels = global.TVChannels.getAll();
     channels.forEach(function (ch) {
       var tab = document.createElement('button');
       tab.type = 'button';
-      tab.className = 'epg-ch-tab focusable' + (ch.id === epgChannelId ? ' active' : '');
+      var isActive = ch.id === epgChannelId;
+      tab.className = 'epg-ch-tab focusable' + (isActive ? ' active' : '');
       tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', ch.id === epgChannelId ? 'true' : 'false');
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
       tab.innerHTML =
         '<span class="channel-logo-wrap">' + ch.logoBadge + '</span>' +
         '<span>' + ch.name + '</span>';
@@ -176,8 +179,13 @@
         epgChannelId = ch.id;
         renderEpgView();
       });
+      if (isActive) activeTabEl = tab;
       tabsEl.appendChild(tab);
     });
+
+    if (wasFocusInTabs && activeTabEl && global.SpatialNav) {
+      global.SpatialNav.focusElement(activeTabEl);
+    }
 
     var activeCh = global.TVChannels.getById(epgChannelId);
     var epg = global.TVEpg.getSchedule(epgChannelId);
