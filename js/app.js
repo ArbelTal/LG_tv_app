@@ -10,6 +10,7 @@
   var epgChannelId = activeChannelId;
   var hlsInstance = null;
   var previewHlsInstance = null;
+  var previewActiveChannelId = null;
   var toastTimer = null;
   var hudHideTimer = null;
 
@@ -92,23 +93,42 @@
     return tryHlsJs();
   }
 
-  function startHeroPreviewStream(ch) {
+  function stopHeroPreviewStream() {
     var video = document.getElementById('hero-preview-video');
-    if (!video) return;
-
     if (previewHlsInstance) {
       previewHlsInstance.destroy();
       previewHlsInstance = null;
     }
-    video.onerror = null;
-    video.pause();
-    video.removeAttribute('src');
-    video.style.display = 'none';
+    previewActiveChannelId = null;
+    if (video) {
+      video.onerror = null;
+      video.pause();
+      video.removeAttribute('src');
+      video.style.display = 'none';
+    }
+  }
 
+  function startHeroPreviewStream(ch) {
+    var overlay = document.getElementById('player-overlay');
+    if (overlay && !overlay.hidden) {
+      stopHeroPreviewStream();
+      return;
+    }
+    var video = document.getElementById('hero-preview-video');
+    if (!video) return;
+
+    // Avoid restarting the same preview stream on periodic 60s EPG refreshes
+    if (previewActiveChannelId === ch.id && video.style.display === 'block') {
+      return;
+    }
+
+    stopHeroPreviewStream();
     if (!ch.streamUrl) return;
 
+    previewActiveChannelId = ch.id;
     video.style.display = 'block';
     previewHlsInstance = attachStreamToVideo(video, ch.streamUrl, function () {
+      previewActiveChannelId = null;
       video.style.display = 'none';
     });
   }
@@ -263,6 +283,7 @@
       b.classList.toggle('active', b.getAttribute('data-switch-ch') === activeChannelId);
     });
 
+    stopHeroPreviewStream();
     overlay.hidden = false;
     showPlayerHud();
     destroyHls();
@@ -306,6 +327,7 @@
     video.removeAttribute('src');
     overlay.hidden = true;
     global.SpatialNav.focusElement(document.getElementById('hero-watch-btn'));
+    startHeroPreviewStream(global.TVChannels.getById(activeChannelId));
   }
 
   function openModal(id) {
@@ -471,8 +493,10 @@
     bindEvents();
     global.SpatialNav.init(document.body);
 
-    // Refresh EPG progress bars every 60s
+    // Refresh EPG progress bars every 60s (skip preview stream changes while fullscreen player is open)
     setInterval(function () {
+      var overlay = document.getElementById('player-overlay');
+      if (overlay && !overlay.hidden) return;
       renderLiveCards();
       updateHero(activeChannelId);
     }, 60000);
